@@ -1,0 +1,3 @@
+Vendored from https://github.com/LizardMan245/opus (plugin-kit/) at commit d7f28b07cf455bb3986acd96a870cfd067c99d19 (2026-10-31), GPL-3.0. tools/re (reverse-engineering helpers), examples/ and tools/toolchain (the compiler build script) left out.
+Modified for the shared ~/mnt/Documents/op1-toolchain: docs/getting-started.md section 1 and the docstring and "no toolchain" error message in
+tools/op1mod/build.py point at it. Nothing else changed.
