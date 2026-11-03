@@ -1,0 +1,16 @@
+# noladrift.rooms: ROOMS - THE SPACES BETWEEN, six strange spaces in one effect, for the synth, the drum and the
+# master. Designed by Nola Drift, exclusively for Opus. blue freq, green depth, white time, orange dry/fx.
+# Rooms: room, digit, peak, gate, wave, gong. On its own effect page, with shift: blue the room, green tone,
+# white freeze, orange the presets. Its picture is drawn under the OS's screen, so the OS's off overlay dims it.
+# core 2.2: opus_instrument_now, opus_fx_owner, opus_fx_page_shown (the managers' service).
+opmod     1
+id        noladrift.rooms
+name      Rooms
+author    nola drift
+version   1.0.0
+core      2.2
+adds      effect rooms
+uses      blue_turn shift modal "choose the room"
+uses      green_turn shift modal "tone"
+uses      white_turn shift modal "freeze"
+uses      orange_turn shift modal "presets"
