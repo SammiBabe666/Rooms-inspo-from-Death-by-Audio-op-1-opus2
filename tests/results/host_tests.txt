@@ -1,0 +1,103 @@
+ok   opl_init registers the effect
+ok   name 'rooms'
+ok   struct size
+ok   default 0 inside its limits
+ok   default 1 inside its limits
+ok   default 2 inside its limits
+ok   default 3 inside its limits
+ok   default 4 inside its limits
+ok   default 5 inside its limits
+ok   default 6 inside its limits
+ok   default 7 inside its limits
+ok   parameter 4 is not moved by encoders or the LFO
+ok   parameter 5 is not moved by encoders or the LFO
+ok   parameter 6 is not moved by encoders or the LFO
+ok   parameter 7 is not moved by encoders or the LFO
+info need: state 352, bulk 69632 (mono), 73728 (master), fast 0
+ok   bulk sizes
+ok   room: silence stays exact silence
+ok   digit: silence stays exact silence
+ok   peak: silence stays exact silence
+ok   gate: silence stays exact silence
+ok   wave: silence stays exact silence
+ok   gong: silence stays exact silence
+ok   room: the wet is heard (rms 2311)
+ok   room: the tail dies to exact silence (6.2 s after the input)
+ok   digit: the wet is heard (rms 2248)
+ok   digit: the tail dies to exact silence (6.0 s after the input)
+ok   peak: the wet is heard (rms 1151)
+ok   peak: the tail dies to exact silence (5.7 s after the input)
+ok   gate: the wet is heard (rms 1338)
+ok   gate: the tail dies to exact silence (-0.0 s after the input)
+ok   wave: the wet is heard (rms 915)
+ok   wave: the tail dies to exact silence (6.3 s after the input)
+ok   gong: the wet is heard (rms 2026)
+ok   gong: the tail dies to exact silence (6.1 s after the input)
+ok   room vs digit: distinct (correlation 0.03)
+ok   room vs peak: distinct (correlation -0.13)
+ok   room vs gate: distinct (correlation -0.13)
+ok   room vs wave: distinct (correlation -0.05)
+ok   room vs gong: distinct (correlation -0.24)
+ok   digit vs peak: distinct (correlation -0.28)
+ok   digit vs gate: distinct (correlation -0.40)
+ok   digit vs wave: distinct (correlation -0.03)
+ok   digit vs gong: distinct (correlation -0.23)
+ok   peak vs gate: distinct (correlation -0.02)
+ok   peak vs wave: distinct (correlation 0.10)
+ok   peak vs gong: distinct (correlation -0.16)
+ok   gate vs wave: distinct (correlation -0.08)
+ok   gate vs gong: distinct (correlation 0.73)
+ok   wave vs gong: distinct (correlation -0.06)
+ok   extremes: 324 combinations stable (no runaway, not stuck clipped)
+ok   freeze: the room still sounds 8 s after the input (rms 672)
+ok   freeze: plays while frozen
+ok   freeze off: the held room dies away to silence
+ok   gate: a short gate cuts the tail to silence after the hit
+ok   gate: TIME at the top is a freeze-like loop gain (32717)
+info clicks: worst step at a change 1.51 x the sound's own largest step
+ok   clicks: knob jumps and room changes make no step beyond the sound's own (36 pairs)
+ok   master: left and right wet are distinct (correlation 0.79)
+ok   shift + blue: next room
+ok   shift + blue: wraps room -> gong
+ok   shift + blue: wraps gong -> room
+ok   shift + green: tone clamps high
+ok   shift + green: tone clamps low
+ok   shift + white clockwise: freeze
+ok   shift + white anticlockwise: release
+ok   shift + orange: preset 1, all eight parameters
+ok   shift + orange: wraps 1 -> 12
+ok   shift + orange: wraps 12 -> 1
+ok   shift + orange anticlockwise from none: preset 12
+ok   preset 1 (empty hall) inside the limits
+ok   preset 2 (fluorescent sleep) inside the limits
+ok   preset 3 (broken reception) inside the limits
+ok   preset 4 (endless corridor) inside the limits
+ok   preset 5 (cathedral without walls) inside the limits
+ok   preset 6 (the locked door) inside the limits
+ok   preset 7 (digital ghost) inside the limits
+ok   preset 8 (afterimage) inside the limits
+ok   preset 9 (frozen chamber) inside the limits
+ok   preset 10 (metallic dream) inside the limits
+ok   preset 11 (the last room) inside the limits
+ok   preset 12 (spaces between) inside the limits
+ok   preset 1 empty hall plays (rms 3287)
+ok   preset 2 fluorescent sleep plays (rms 2646)
+ok   preset 3 broken reception plays (rms 3425)
+ok   preset 4 endless corridor plays (rms 3164)
+ok   preset 5 cathedral without walls plays (rms 2646)
+ok   preset 6 the locked door plays (rms 2775)
+ok   preset 7 digital ghost plays (rms 3121)
+ok   preset 8 afterimage plays (rms 2794)
+ok   preset 9 frozen chamber plays (rms 3232)
+ok   preset 10 metallic dream plays (rms 3026)
+ok   preset 11 the last room plays (rms 1965)
+ok   preset 12 spaces between plays (rms 1896)
+info page: 972 frames, worst 217 primitives a frame, drawn within x 96..224 y 3..124 (last)
+ok   page: everything within x 0..319, y 2..146 (0 outside)
+ok   page: only the core's colour ids (0 other)
+ok   page: at most 400 primitives a frame (217)
+ok   sleep: after its tail and a second of silence the room sleeps (idle 700)
+ok   sleep: the first sound wakes it (rms 2630)
+ok   no memory: the sound passes through
+info tails after 2 s of plucks at the defaults: room 6.2 s digit 6.0 s peak 5.7 s gate -0.0 s wave 6.3 s gong 6.1 s
+PASS: 98 checks, 0 failed
