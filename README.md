@@ -162,6 +162,8 @@ own page, no settings files. Its shift layer only acts on its own effect page.
 
 - [`demos/rooms_demo.mp4`](demos/rooms_demo.mp4): 52 seconds, 1920 x 1080, real audio, walking through all six
   rooms with the knobs turning. Opening and closing cards say "exclusive for Opus".
+- [`demos/rooms_tour.mp4`](demos/rooms_tour.mp4): the "welcome to Opus" tour, about 3 minutes: the page graphics,
+  two sound examples for each room, freeze, tone, all twelve presets and the native off state (`tools/make_tour.py`).
 - [`visuals/rooms_concept.png`](visuals/rooms_concept.png): the concept image.
 - [`visuals/rooms_six_modes.png`](visuals/rooms_six_modes.png): all six rooms' pages side by side.
 - [`visuals/screens/`](visuals/screens/): each room's page, plus a simulation of the "off" state.
