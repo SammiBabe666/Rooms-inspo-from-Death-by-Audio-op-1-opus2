@@ -1,18 +1,18 @@
 | room | slot | worst block (cycles) | mean | share of the 580,525-cycle block |
 |---|---|---|---|---|
-| room  | synth/drum | 33732 | 33328 | 5.8 % |
-| digit | synth/drum | 30849 | 30071 | 5.3 % |
-| peak  | synth/drum | 34524 | 33953 | 5.9 % |
-| gate  | synth/drum | 32058 | 31488 | 5.5 % |
-| wave  | synth/drum | 36699 | 36124 | 6.3 % |
-| gong  | synth/drum | 37466 | 36445 | 6.4 % |
-| room  | master | 36107 | 35705 | 6.2 % |
-| digit | master | 33224 | 32445 | 5.7 % |
-| peak  | master | 36899 | 36332 | 6.3 % |
-| gate  | master | 34817 | 34237 | 5.9 % |
-| wave  | master | 43426 | 42856 | 7.4 % |
-| gong  | master | 42873 | 41680 | 7.3 % |
-worst block across a change of room (fade, clean, fade in): 42199
-init: 221
-worst block overall: 43426
+| room  | synth/drum | 36274 | 35874 | 6.2 % |
+| digit | synth/drum | 31781 | 31006 | 5.4 % |
+| peak  | synth/drum | 34730 | 34166 | 5.9 % |
+| gate  | synth/drum | 33598 | 33034 | 5.7 % |
+| wave  | synth/drum | 36702 | 36131 | 6.3 % |
+| gong  | synth/drum | 38347 | 37447 | 6.6 % |
+| room  | master | 38229 | 37831 | 6.5 % |
+| digit | master | 33736 | 32961 | 5.8 % |
+| peak  | master | 36685 | 36121 | 6.3 % |
+| gate  | master | 35931 | 35370 | 6.1 % |
+| wave  | master | 42817 | 42249 | 7.3 % |
+| gong  | master | 43018 | 41676 | 7.4 % |
+worst block across a change of room (fade, clean, fade in): 42313
+init: 240
+worst block overall: 43018
 PASS blackfin: the compiled plugin's output == the PC's, 860160 bytes

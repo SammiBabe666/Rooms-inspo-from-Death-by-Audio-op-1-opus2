@@ -4,7 +4,7 @@ An Opus effect type (`rooms`) for the original OP-1's synth, drum and master, by
 Six rooms (room, digit, peak, gate, wave, gong) on four encoders: blue FREQ, green DEPTH, white TIME, orange DRY/FX.
 On its effect page with shift: blue the room, green tone, white freeze, orange the twelve presets.
 
-- Needs Opus core 2.2 or later. No fast memory; 69,632 bytes of delay memory mono, 73,728 on the master.
+- Needs Opus core 2.2 or later. 1.5 KB of fast memory if available; 66,560 bytes of delay memory mono, 67,584 on the master.
 - CPU: 31k to 43k cycles a block in the Blackfin simulator, not yet measured on a device (no `cpu.txt`).
 - **Not yet tested on an OP-1.**
 

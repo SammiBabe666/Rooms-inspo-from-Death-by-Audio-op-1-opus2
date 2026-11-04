@@ -65,11 +65,16 @@ static inline uint32_t lutu(const uint32_t *t, int32_t k)
     const int32_t i = k >> 8, f = k & 255;
     return t[i] + ((t[i + 1] - t[i]) >> 8) * (uint32_t)f;
 }
+/* sin(2 pi ph / 2^32), Q15, computed (no table: nothing to miss in the cache). A parabola and one correction term,
+ * within about 0.1 % of a sine: for the LFOs and the ring modulator. */
 static inline int32_t sine(uint32_t ph)
 {
-    const int32_t i = (int32_t)(ph >> 22), f = (int32_t)((ph >> 14) & 255);
-    const int32_t a = sine_q15[i], b = sine_q15[i + 1];
-    return a + (((b - a) * f) >> 8);
+    const int32_t t = (int32_t)ph >> 16;                    /* -32768 .. 32767: -1 .. 1 half turns */
+    const int32_t at = t < 0 ? -t : t;
+    int32_t p = (t * (32768 - at)) >> 13;                    /* 4 t (1 - |t|) */
+    if (p > 32767) p = 32767;
+    const int32_t ap = p < 0 ? -p : p;
+    return p + ((((p * ap) >> 15) - p) * 7373 >> 15);      /* + 0.225 (p |p| - p) */
 }
 
 static inline int32_t slew(int32_t cur, int32_t target, int32_t step)
@@ -106,6 +111,8 @@ void rm_init(rm_state *s, int16_t *bulk, int stereo)
     s->vib = s->dly + RM_DLY_WORDS;
     s->vib2 = s->stereo ? s->vib + RM_VIB_WORDS : s->vib;
     s->words = RM_BULK_WORDS(s->stereo);
+    s->rest_g = 32767;
+    s->er_gs = -1;
     s->mode = -1;                                     /* the first block picks the world (wg is 0) */
     reset_voice(s);
 }
@@ -240,11 +247,27 @@ static inline int16_t knee(int32_t o)
     return (int16_t)o;
 }
 
-void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par)
+/* ---------------------------------------------------------------- the load governor */
+
+/* Called by the glue after each block with what the block cost. Three blocks of the last sixteen above
+ * RM_LOAD_HIGH: one step leaner (1: the tank's input diffusion halved and ROOM's early reflections faded out;
+ * 2: the wet fades out and the space rests, dry only). About six seconds below RM_LOAD_CALM: one step back. */
+void rm_load(rm_state *s, uint32_t cycles)
+{
+    if (!cycles || !s->tank) return;
+    s->over_hist = ((s->over_hist << 1) | (cycles > RM_LOAD_HIGH)) & 0xFFFF;
+    int n = 0;
+    for (int32_t h = s->over_hist; h; h &= h - 1) n++;
+    if (n >= 3 && s->lean < 2) { s->lean++; s->over_hist = 0; s->calm = 0; }
+    if (cycles < RM_LOAD_CALM) s->calm++; else s->calm = 0;
+    if (s->calm >= 4096 && s->lean > 0) { s->lean--; s->calm = 0; }
+}
+
+void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par, rm_scratch *w)
 {
     if (!s->tank) return;
-    int16_t xm[RM_BLOCK], src[RM_BLOCK], vl[RM_BLOCK], vr[RM_BLOCK];
-    int32_t wl[HALF], wr[HALF];
+    int16_t *const xm = w->xm, *const src = w->src, *const vl = w->vl, *const vr = w->vr;
+    int32_t *const wl = w->wl, *const wr = w->wr;
     const int stereo = r != 0;
 
     /* parameters: smoothed (about 11 ms), the first block taken as they are */
@@ -269,7 +292,12 @@ void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par)
     /* the mix: dry full until the middle then down, wet up to the middle then full */
     const int32_t m = s->sp[3];
     const int32_t dg = m <= 16384 ? 32767 : (32767 - m) * 2;
-    const int32_t wgm = mq(m >= 16384 ? 32767 : m * 2, s->wg);
+    /* resting (the governor's step 2): the wet fades out, the space is cleared and waits; back, it fades in */
+    if (s->lean >= 2) { s->rest_g -= 2048; if (s->rest_g < 0) s->rest_g = 0; }
+    else if (!s->clear && s->rest_g < 32767) { s->rest_g += 2048; if (s->rest_g > 32767) s->rest_g = 32767; }
+    if (s->lean >= 2 && s->rest_g == 0 && !s->rested) { s->rested = 1; reset_voice(s); }
+    if (s->lean < 2) s->rested = 0;
+    const int32_t wgm = mq(m >= 16384 ? 32767 : m * 2, mq(s->wg, s->rest_g));
     const int32_t dg0 = s->dry_g, wg0 = s->wet_g;
     s->dry_g = dg; s->wet_g = wgm;
 
@@ -285,7 +313,7 @@ void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par)
      * freeze holding anything. The building costs nothing until a sound arrives. */
     if (pk == 0 && s->m_wet == 0 && !par[6] && !s->fz && want == s->mode) { if (s->idle < 700) s->idle++; }
     else s->idle = 0;
-    if (s->clear || s->idle >= 690) {                 /* being cleaned, or asleep: dry only */
+    if (s->clear || s->idle >= 690 || s->rested) {    /* being cleaned, asleep or resting: dry only */
         if (s->clear) clear_slice(s);
         for (int i = 0; i < RM_BLOCK; i++) {
             const int32_t g = dg0 + (((dg - dg0) * i) >> 6);
@@ -351,7 +379,7 @@ void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par)
 
     RM_PROF(1);
     /* ---- 2. the half-rate space ---- */
-    int32_t hu[HALF], hx[HALF];                       /* what the tank hears; what is heard beside it */
+    int32_t *const hu = w->hu, *const hx = w->hx;    /* what the tank hears; what is heard beside it */
     {
         /* 2a. the world's own half-rate stage, on the delay line */
         int16_t *const dly = s->dly;
@@ -359,7 +387,10 @@ void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par)
         for (int t = 0; t < HALF; t++) { hu[t] = (src[2 * t] + src[2 * t + 1]) >> 1; hx[t] = 0; }
         if (mode == RM_ROOM) {
             int32_t dq = s->dly_q8 < 0 ? s->dly_target : s->dly_q8;
-            const int32_t dt = s->dly_target, eg = s->er_gain;
+            const int32_t dt = s->dly_target;
+            const int32_t eg_want = s->lean ? 0 : s->er_gain;     /* lean: the reflections fade out (and cost nothing) */
+            const int32_t eg0 = s->er_gs < 0 ? eg_want : s->er_gs, eg = slew(eg0, eg_want, 1024);
+            s->er_gs = eg;
             s->er_q8 = s->er_q8 < 0 ? s->er_step << 8 : slew(s->er_q8, s->er_step << 8, 64);
             int32_t eo[4];
             for (int k = 0; k < 4; k++) eo[k] = 256 + ((s->er_q8 * er_mult[k]) >> 4);   /* Q8, interpolated */
@@ -368,9 +399,11 @@ void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par)
                 dly[dwp] = (int16_t)hu[t];
                 dq = slew(dq, dt, 16);                    /* pre-delay glides, 1/16 sample a sample */
                 hu[t] = dread(dly, dwp, dq + 256);
-                int32_t er = 0;
-                for (int k = 0; k < 4; k++) er += mq16(dread(dly, dwp, dq + eo[k]), er_gain_q15[k]);
-                hx[t] = mq(clampw(er), eg);
+                if (eg | eg0) {
+                    int32_t er = 0;
+                    for (int k = 0; k < 4; k++) er += mq16(dread(dly, dwp, dq + eo[k]), er_gain_q15[k]);
+                    hx[t] = mq(clampw(er), eg == eg0 ? eg : eg0 + (((eg - eg0) * t) >> 5));
+                }
             }
             s->dly_q8 = dq;
         } else if (mode == RM_DIGIT) {
@@ -412,14 +445,17 @@ void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par)
         s->len_a1 = slew(s->len_a1, (L_DA1 * size) >> 7, 64);
         s->len_b1 = slew(s->len_b1, (L_DB1 * size) >> 7, 64);
         const int32_t la1 = s->len_a1, lb1 = s->len_b1;
+        const int lean = s->lean;
         int32_t ma = 0, mb = 0;
         for (int t = 0; t < HALF; t++) {
             wp = (wp - 1) & TM;
             int32_t acc = mq(hu[t], tin);
             AP(B_AP0, L_AP0, kin1);
             AP(B_AP1, L_AP1, kin1);
-            AP(B_AP2, L_AP2, kin2);
-            AP(B_AP3, L_AP3, kin2);
+            if (!lean) {                                  /* lean: two input allpasses, not four */
+                AP(B_AP2, L_AP2, kin2);
+                AP(B_AP3, L_AP3, kin2);
+            }
             acc = clampw(acc);
             if (!(t & 7)) {                               /* the slow LFO, every 8 half-rate samples (0.36 ms) */
                 lfo += linc8;
@@ -463,7 +499,7 @@ void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par)
 
     RM_PROF(3);
     /* ---- 3. the full-rate back (one channel for a mono slot) ---- */
-    int32_t A[RM_BLOCK], Bc[RM_BLOCK];
+    int32_t *const A = w->A, *const Bc = w->B;
     {
         int32_t wo_l = s->wo_l, wo_r = s->wo_r;
         for (int t = 0; t < HALF; t++) {                 /* back to the full rate: half way, then the new sample */

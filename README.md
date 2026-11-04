@@ -13,7 +13,7 @@ this project is not affiliated with either.
 
 ![concept](visuals/rooms_concept.png)
 
-> **Status, honestly:** the plugin compiles with the shared Blackfin compiler, passes 98 checks on a PC, and its
+> **Status, honestly:** the plugin compiles with the shared Blackfin compiler, passes 102 checks on a PC, and its
 > compiled Blackfin code gives byte-for-byte the same output as the PC build in GDB's Blackfin simulator. It has
 > **not yet been played on a real OP-1.** The demo video and screenshots are simulations (the plugin's own code
 > run on a computer). See [What is not done yet](#what-is-not-done-yet).
@@ -36,7 +36,7 @@ this project is not affiliated with either.
 
 You need an **original OP-1** (not the OP-1 Field) running **Opus** with **core 2.2 or later**.
 
-1. Get [`builds/noladrift.rooms.opmod`](builds/noladrift.rooms.opmod) (28,264 bytes; its SHA-256 is in
+1. Get [`builds/noladrift.rooms.opmod`](builds/noladrift.rooms.opmod) (27,028 bytes, version 1.1.0; its SHA-256 is in
    [`builds/SHA256SUMS.txt`](builds/SHA256SUMS.txt)).
 2. On the OP-1, enter disk mode (**shift + COM**, then **T3**) and connect it to your computer.
 3. Copy `noladrift.rooms.opmod` into the disk's **mods** folder, eject, and switch the OP-1 off and on.
@@ -124,12 +124,12 @@ ROOMS was designed to sit lightly beside other plugins.
 
 | Room | synth / drum (mono) | master (stereo) |
 |---|---|---|
-| room | 33,732 cycles (5.8 %) | 36,107 (6.2 %) |
-| digit | 30,849 (5.3 %) | 33,224 (5.7 %) |
-| peak | 34,524 (5.9 %) | 36,899 (6.3 %) |
-| gate | 32,058 (5.5 %) | 34,817 (5.9 %) |
-| wave | 36,699 (6.3 %) | 43,426 (7.4 %) |
-| gong | 37,466 (6.4 %) | 42,873 (7.3 %) |
+| room | 36,274 cycles (6.2 %) | 38,229 (6.5 %) |
+| digit | 31,781 (5.4 %) | 33,736 (5.8 %) |
+| peak | 34,730 (5.9 %) | 36,685 (6.3 %) |
+| gate | 33,598 (5.7 %) | 35,931 (6.1 %) |
+| wave | 36,702 (6.3 %) | 42,817 (7.3 %) |
+| gong | 38,347 (6.6 %) | 43,018 (7.4 %) |
 
 Percentages are of the 580,525-cycle audio block. Every room stays under the 58,052-cycle allowance Opus gives a
 plugin with no measured figure. **The simulator does not model SDRAM and cache stalls**, so the real figure on an
@@ -143,17 +143,27 @@ What keeps it light:
 - **Sleep:** after about a second of silence in and out (and once the tail has died to exact zero), ROOMS stops
   computing the space and passes the dry signal through for almost nothing. The first sound wakes it.
 - Fixed-point integer maths throughout (the OP-1 has no floating-point unit); no libc, no allocation, no waiting.
+- **The load governor (1.1.0):** ROOMS times every block with the CPU's cycle counter, as Opus does. If 3 of the last
+  16 blocks cost more than 46,000 cycles (80 % of its allowance), it steps leaner: half the tank's input diffusion,
+  and room's early reflections fade out. If it is still too heavy, it **rests**: the wet fades out over about 20 ms,
+  the dry passes untouched, and the space waits. After about six seconds of calm (blocks under 34,000 cycles) it steps
+  back up and the room fades in again. So next to a heavy engine such as DX, ROOMS gives way gracefully instead of
+  being switched off by Opus or pushing the whole OP-1 into audio dropouts.
+- **Fewer cache misses:** on the OP-1 every 32-byte line of ordinary memory a block touches costs about 107 cycles.
+  The LFOs and the ring modulator compute their sines (no 2 KB table to miss in), the vibrato line is 1 KB instead
+  of 4 KB, and one block's working arrays sit in fast memory instead of on the audio stack.
 
 **Memory** per instance:
 
 | | synth / drum | master |
 |---|---|---|
 | state | about 340 bytes | about 340 bytes |
-| delay memory ("bulk") | 69,632 bytes | 73,728 bytes |
+| delay memory ("bulk") | 66,560 bytes | 67,584 bytes |
 
-The OS's synth and drum slots share one bulk area, so ROOMS on all three positions takes about 143 KB of delay
-memory. It asks for **no fast memory**, leaving that for plugins that need it. The plugin image itself is 23,824
-bytes (plus 208 bytes of zeroed data), with 11 imports from the core and nothing else.
+The OS's synth and drum slots share one bulk area, so ROOMS on all three positions takes about 134 KB of delay
+memory. It asks for just **1.5 KB of fast memory**, once, for one block's working arrays (shared by every
+instance); if none is left it uses ordinary memory instead. The plugin image itself is 22,540
+bytes (plus 1,744 bytes of zeroed data), with 12 imports from the core and nothing else.
 
 **Neighbourliness:** ROOMS touches nothing outside its own effect: no OS patches, no global hooks beyond drawing its
 own page, no settings files. Its shift layer only acts on its own effect page.
@@ -186,8 +196,8 @@ specifies. This repository does not contain, download or build a compiler.
 bash tools/build.sh                        # -> builds/noladrift.rooms.opmod, then prints what the core will see
 ```
 
-The build is reproducible: the same sources give the same 28,264-byte file with SHA-256
-`5aaffd44630ff2cf56c702fbc0ae9e486eae59ef347f57734893baf3443ebcd1`.
+The build is reproducible: the same sources give the same 27,028-byte file with SHA-256
+`5484311dc1ae68222f768eea1837648b42e0768f2458656488564525950ecc11`.
 
 Full steps, including the tables generator and the media: [docs/BUILD_INSTRUCTIONS.md](docs/BUILD_INSTRUCTIONS.md).
 
@@ -195,11 +205,11 @@ Full steps, including the tables generator and the media: [docs/BUILD_INSTRUCTIO
 
 | Test | Where it ran | Result |
 |---|---|---|
-| 98 host checks: silence, tails to exact zero, distinct rooms, 324 extreme settings, clicks, freeze, gate, stereo, shift layer, presets, page bounds, sleep | PC, with AddressSanitizer and UBSan | **98 passed, 0 failed** |
+| 102 host checks: silence, tails to exact zero, distinct rooms, 324 extreme settings, clicks, freeze, gate, stereo, shift layer, presets, page bounds, sleep, the load governor | PC, with AddressSanitizer and UBSan | **102 passed, 0 failed** |
 | Compiled Blackfin output vs the PC's, 30-step scenario | GDB Blackfin simulator | **identical, 860,160 bytes** |
-| CPU per room and slot | GDB Blackfin simulator | 30,849 to 43,426 cycles worst block |
-| Build and `plugin_tool.py show` | shared toolchain | builds, loads its manifest, 11 imports |
-| Loading and playing on an OP-1 | not done | **not tested on hardware** |
+| CPU per room and slot | GDB Blackfin simulator | 31,781 to 43,018 cycles worst block |
+| Build and `plugin_tool.py show` | shared toolchain | builds, loads its manifest, 12 imports |
+| Loading and playing on an OP-1 (1.0.0) | Sammi's OP-1 | sounds right; one problem next to the DX engine, which 1.1.0 addresses (1.1.0 itself not yet tried on hardware) |
 
 Logs are in [`tests/results/`](tests/results/). How to run each one: [docs/TESTING.md](docs/TESTING.md).
 
@@ -224,7 +234,7 @@ dsp/                      the sound: rooms_dsp.c/.h and the generated rooms_tabl
 interface/                the page art: rooms_page.c/.h (six line drawings)
 presets/                  the twelve presets (rooms_presets.h)
 builds/                   the built .opmod and its SHA-256
-tests/host/               PC test harness (98 checks, render and dump modes)
+tests/host/               PC test harness (102 checks, render and dump modes)
 tests/bfin_sim/           Blackfin simulator: bit-exactness and cycle counts
 tests/results/            logs of the last runs
 tools/                    build.sh, make_tables.py, render_page.py, make_media.py

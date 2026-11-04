@@ -73,8 +73,7 @@ for side, taps in (('L', TAPS_L), ('R', TAPS_R)):
     out.append(f'#define TAPS_{side}() ({expr})')
 out.append('')
 
-# ---- sine, 1024 points + guard, Q15 ----
-emit('sine_q15', 'int16_t', [q15(math.sin(2 * math.pi * i / 1024)) if i < 1024 else 0 for i in range(1025)], 12)
+# (no sine table: rooms_dsp.c computes its sines, so the audio touches no table lines for them)
 
 # ---- knob curves ----
 # decay per pass for a reverb time: the loop applies the gain twice per half loop of ~0.264 s at full size

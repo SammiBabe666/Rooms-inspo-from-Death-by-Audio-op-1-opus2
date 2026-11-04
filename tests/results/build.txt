@@ -1,5 +1,5 @@
 bfin-elf-gcc (GCC) 13.3.0
-~/rooms/builds/noladrift.rooms.opmod: noladrift.rooms 1.0.0, 28264 bytes, imports opus_effect_register, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos; 23824 bytes, 208 zero fill, 264 relocations (89 hi, 11 hi import, 89 lo, 11 lo import, 64 word)
+~/rooms9/out/noladrift.rooms.opmod: noladrift.rooms 1.1.0, 27028 bytes, imports opus_effect_register, opus_fast, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos; 22540 bytes, 1744 zero fill, 267 relocations (89 hi, 12 hi import, 89 lo, 12 lo import, 65 word)
 # noladrift.rooms: ROOMS - THE SPACES BETWEEN, six strange spaces in one effect, for the synth, the drum and the
 # master. Designed by Nola Drift, exclusively for Opus. blue freq, green depth, white time, orange dry/fx.
 # Rooms: room, digit, peak, gate, wave, gong. On its own effect page, with shift: blue the room, green tone,
@@ -9,7 +9,7 @@ opmod     1
 id        noladrift.rooms
 name      Rooms
 author    nola drift
-version   1.0.0
+version   1.1.0
 core      2.2
 adds      effect rooms
 uses      blue_turn shift modal "choose the room"
@@ -18,9 +18,9 @@ uses      white_turn shift modal "freeze"
 uses      orange_turn shift modal "presets"
 # built by op1mod plugin
 deep      none
-ram       image 23824 zero 208
-imports   11
+ram       image 22540 zero 1744
+imports   12
 cpu       unmeasured
 checked: none (no checked line: not recorded as tested)
-image 23824 bytes, zero fill 208, entry +0x3bf8, 264 relocations, imports: opus_effect_register, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos
-5aaffd44630ff2cf56c702fbc0ae9e486eae59ef347f57734893baf3443ebcd1  noladrift.rooms.opmod
+image 22540 bytes, zero fill 1744, entry +0x3ed0, 267 relocations, imports: opus_effect_register, opus_fast, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos
+5484311dc1ae68222f768eea1837648b42e0768f2458656488564525950ecc11  noladrift.rooms.opmod

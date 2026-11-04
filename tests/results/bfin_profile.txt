@@ -1,3 +1,4 @@
+# profile from 1.0.0 (stage costs; 1.1.0 changes are small: see bfin_sim.txt)
 room  slot   entry  front  half   tank   back   mix    total
 room  mono  1485  94  6065  23148  676  2082  33550
 digit mono  1464  100  2716  23148  676  2082  30186

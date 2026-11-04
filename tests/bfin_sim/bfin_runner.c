@@ -3,6 +3,9 @@
  *   default:      tests/bfin_sim/scenario.h's output on stdout, raw (compared with the PC's, byte for byte)
  *   -DSIM_CYCLES: the cycles of every process call, worst and mean, per room, mono and stereo, at heavy settings
  * Built and run by tests/bfin_sim/run.sh. Copyright (C) 2026 Nola Drift. GPL-3.0-or-later. */
+#ifndef SIM_CYCLES
+#define ROOMS_NO_GOVERNOR     /* the byte-for-byte run: the PC has no cycle counter, so neither may this */
+#endif
 #include "../../source/noladrift.rooms/rooms.c"
 #include "scenario.h"
 
@@ -17,6 +20,7 @@ static const struct opus_effect *reg;
 int opus_effect_register(struct opl_self *s, const struct opus_effect *e) { (void)s; reg = e; return 8; }
 int opus_instrument_now(void) { return 0; }
 int opus_fx_owner(void) { return 0; }
+void *opus_fast(struct opl_self *s, unsigned n) { (void)s; (void)n; return 0; }
 int opus_fx_page_shown(void) { return 0; }
 void opus_on_frame_begin(struct opl_self *s, void (*fn)(void)) { (void)s; (void)fn; }
 void opus_on_frame_under(struct opl_self *s, void (*fn)(unsigned short *)) { (void)s; (void)fn; }

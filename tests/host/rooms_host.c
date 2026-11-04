@@ -24,6 +24,7 @@ static void (*m_frame_under)(unsigned short *);
 int opus_effect_register(struct opl_self *s, const struct opus_effect *e) { (void)s; reg = e; return 8; }
 int opus_instrument_now(void) { return m_instrument; }
 int opus_fx_owner(void) { return m_owner; }
+void *opus_fast(struct opl_self *s, unsigned n) { (void)s; (void)n; return 0; }
 int opus_fx_page_shown(void) { return m_page; }
 void opus_on_frame_begin(struct opl_self *s, void (*fn)(void)) { (void)s; m_frame_begin = fn; }
 void opus_on_frame_under(struct opl_self *s, void (*fn)(unsigned short *)) { (void)s; m_frame_under = fn; }
@@ -159,7 +160,7 @@ static int test(void)
     for (int i = 4; i < 8; i++) CHECK(reg->limits[i][2] == 0, "parameter %d is not moved by encoders or the LFO", i);
     struct opus_need n0, n1; reg->need(0, &n0); reg->need(1, &n1);
     printf("info need: state %u, bulk %u (mono), %u (master), fast %u\n", n0.state, n0.bulk, n1.bulk, n0.fast);
-    CHECK(n0.bulk == 69632 && n1.bulk == 73728 && n0.fast == 0, "bulk sizes");
+    CHECK(n0.bulk == 66560 && n1.bulk == 67584 && n0.fast == 0, "bulk sizes");
 
     /* 1. silence in, silence out, every world, from the first block */
     for (int m = 0; m < 6; m++) {
@@ -358,6 +359,42 @@ static int test(void)
         inst_free(&a);
     }
 
+    /* 12a. the load governor: told the blocks are too heavy, it gets leaner, then rests (dry only), without a click;
+     * told it is calm again, it comes back */
+    {
+        inst a; inst_make(&a, 0);
+        short par[8]; memcpy(par, reg->defaults, sizeof par); par[3] = 20000;
+        rm_state *s = (rm_state *)a.fx.state;
+        long n = 0; int prev = 0, worst_step = 0, own_step = 0, lean1 = 0, rest_dry = 1, rest_blocks = 0;
+        double wet_back = 0;
+        for (int b = 0; b < 3 * 689 + 2 * 4200 + 700; b++) {
+            int16_t buf[64], in[64];
+            for (int i = 0; i < 64; i++) in[i] = buf[i] = sig(2, n + i);
+            n += 64;
+            reg->mono(&a.fx, buf, par);
+            const int phase = b < 689 ? 0 : (b < 2 * 689 ? 1 : (b < 2 * 689 + 2 * 4200 ? 2 : 3));
+            for (int i = 0; i < 64; i++) {
+                const int d = abs(buf[i] - prev); prev = buf[i];
+                if (phase == 0) { if (d > own_step) own_step = d; } else if (d > worst_step) worst_step = d;
+            }
+            if (phase == 0 && b > 600) rm_load(s, 20000);
+            else if (phase == 1) { rm_load(s, 60000); if (s->lean == 1) lean1++; }
+            else if (phase == 2) {
+                rm_load(s, b < 2 * 689 + 200 ? 60000 : 20000);
+                if (s->rested && s->lean == 2) {
+                    rest_blocks++;
+                    /* dry only: what the dry gain makes of the input, through the knee */
+                    for (int i = 0; i < 64; i++) if (buf[i] != knee(mq(in[i], s->dry_g))) rest_dry = 0;
+                }
+            } else for (int i = 0; i < 64; i++) wet_back += fabs((double)buf[i] - knee(mq(in[i], s->dry_g)));
+        }
+        CHECK(lean1 > 0, "governor: heavy blocks make it leaner (step 1 for %d blocks)", lean1);
+        CHECK(rest_blocks > 100 && rest_dry, "governor: still heavy, it rests: dry only (%d blocks)", rest_blocks);
+        CHECK(s->lean == 0 && !s->rested && wet_back > 1e5, "governor: calm again, the full room comes back");
+        CHECK(worst_step <= own_step * 3 / 2 + 64, "governor: no click stepping down or back (%d against %d)", worst_step, own_step);
+        inst_free(&a);
+    }
+
     /* 12b. asleep in silence, awake at the first sound */
     {
         inst a; inst_make(&a, 0);
@@ -375,7 +412,7 @@ static int test(void)
         rm_state s; int16_t buf[64], ref[64];
         rm_init(&s, 0, 0);
         for (int i = 0; i < 64; i++) ref[i] = buf[i] = sig(1, i);
-        rm_process(&s, buf, 0, reg->defaults);
+        static rm_scratch w; rm_process(&s, buf, 0, reg->defaults, &w);
         CHECK(!memcmp(buf, ref, sizeof buf), "no memory: the sound passes through");
     }
     printf("info tails after 2 s of plucks at the defaults:");

@@ -7,7 +7,7 @@ opmod     1
 id        noladrift.rooms
 name      Rooms
 author    nola drift
-version   1.0.0
+version   1.1.0
 core      2.2
 adds      effect rooms
 uses      blue_turn shift modal "choose the room"
@@ -16,8 +16,8 @@ uses      white_turn shift modal "freeze"
 uses      orange_turn shift modal "presets"
 # built by op1mod plugin
 deep      none
-ram       image 23824 zero 208
-imports   11
+ram       image 22540 zero 1744
+imports   12
 cpu       unmeasured
 checked: none (no checked line: not recorded as tested)
-image 23824 bytes, zero fill 208, entry +0x3bf8, 264 relocations, imports: opus_effect_register, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos
+image 22540 bytes, zero fill 1744, entry +0x3ed0, 267 relocations, imports: opus_effect_register, opus_fast, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos

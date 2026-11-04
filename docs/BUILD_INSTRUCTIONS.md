@@ -33,8 +33,8 @@ The kit compiles every `.c` file at the top of `source/noladrift.rooms/` with
 `#include`s `dsp/rooms_dsp.c`, `interface/rooms_page.c` and `presets/rooms_presets.h`, so the whole plugin is one
 translation unit. It builds with no warnings.
 
-Expected result: 28,264 bytes, SHA-256 `5aaffd44630ff2cf56c702fbc0ae9e486eae59ef347f57734893baf3443ebcd1`, image
-23,824 bytes, zero fill 208, 11 imports, `cpu unmeasured`. The build is reproducible.
+Expected result (1.1.0): 27,028 bytes, SHA-256 `5484311dc1ae68222f768eea1837648b42e0768f2458656488564525950ecc11`, image
+22,540 bytes, zero fill 1,744, 12 imports, `cpu unmeasured`. The build is reproducible.
 
 ## Regenerate the tables
 

@@ -10,7 +10,7 @@
 
   ```sh
   sha256sum noladrift.rooms.opmod
-  # 5aaffd44630ff2cf56c702fbc0ae9e486eae59ef347f57734893baf3443ebcd1
+  # 5484311dc1ae68222f768eea1837648b42e0768f2458656488564525950ecc11
   ```
 
 ## Steps
@@ -22,7 +22,7 @@
 3. Copy `noladrift.rooms.opmod` into the disk's **mods** folder.
 4. Eject the disk, then switch the OP-1 off and on.
 5. **Check it loaded:** Opus's menu, **T2** for the mods list, turn **blue** to **Rooms**. It should say "loaded".
-   Push **orange** there for its details (memory, worst CPU block, version 1.0.0).
+   Push **orange** there for its details (memory, worst CPU block, version 1.1.0).
 6. **Use it:** in the synth's, the drum's or the master's effect list, choose **rooms**, like a stock effect.
 
 ## Removing it
@@ -34,7 +34,7 @@ with its effect switched off (an Opus rule); put ROOMS back and the sound has it
 
 - **"needs opus_something"** in the mods list: your Opus core is older than 2.2. Update Opus.
 - **"not loaded: no room"**: not enough memory with the other plugins you have. ROOMS needs about 24 KB for itself
-  and up to about 143 KB of delay memory when it runs on all three positions.
+  and up to about 134 KB of delay memory when it runs on all three positions.
 - **"switched off"** with CPU figures: Opus decided it used too much CPU for an unmeasured plugin. Please report the
   figures shown (they are the first real measurement), and use developer mode in the meantime.
 - **The OP-1 crashes:** Opus leaves a plugin that crashed out at the next start. Holding **Stop** while switching on

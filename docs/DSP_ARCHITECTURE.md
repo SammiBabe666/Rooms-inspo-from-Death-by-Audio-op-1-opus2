@@ -21,9 +21,9 @@ void rm_process(rm_state *s, int16_t *l, int16_t *r /* 0 = mono */, const int16_
 | `state` (`rm_state`) | about 340 bytes | every variable of one instance: write positions, filter states, smoothed knobs, envelopes |
 | bulk: tank ring | 16,384 words (32 KB) | the 12 tank lines, each a segment of one ring (13,640 words used) |
 | bulk: delay line | 16,384 words (32 KB) | room's pre-delay and reflections, digit's echo (up to 720 ms), gong's combs; half rate |
-| bulk: vibrato line(s) | 2,048 words (4 KB), two on the master | wave's vibrato, full rate |
+| bulk: vibrato line(s) | 512 words (1 KB), two on the master | wave's vibrato, full rate (reads at most 421 back) |
 
-Total bulk 69,632 bytes mono, 73,728 stereo. No fast memory. The bulk is not cleared by the core between uses, so
+Total bulk 66,560 bytes mono, 67,584 stereo. One block's working arrays (1.5 KB, `rm_scratch`) live in fast memory when Opus has it, shared by every instance. The bulk is not cleared by the core between uses, so
 ROOMS clears it itself, lazily: 2,048 words a block (about 1,100 cycles), with the wet muted until it is clean. A new
 room starts clean the same way.
 

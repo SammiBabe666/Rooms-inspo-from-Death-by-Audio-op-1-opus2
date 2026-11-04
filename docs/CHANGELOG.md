@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0 (2026-11-04): a better neighbour under heavy load
+
+After the first hardware test (sounds right, but trouble next to the DX engine), ROOMS assumes the worst load:
+
+- **Load governor:** ROOMS times each block with the CPU's cycle counter. When it runs heavy (3 of 16 blocks over
+  46,000 cycles) it steps leaner (half the tank's input diffusion, room's early reflections faded out); still heavy,
+  it rests (the wet fades out, the dry passes untouched) instead of being switched off by Opus or causing dropouts.
+  After about 6 s of calm it comes back and fades in.
+- **Fewer cache misses on the device:** sines are computed (the 2 KB sine table is gone), the vibrato line is 1 KB
+  instead of 4 KB, one block's working arrays moved off the audio stack into 1.5 KB of fast memory (ordinary memory if
+  none is left).
+- Delay memory down from 69,632 / 73,728 to 66,560 / 67,584 bytes (mono / master).
+- 4 new host checks for the governor (102 in all); the Blackfin build is still byte-for-byte the PC's.
+- The sound at normal load is unchanged apart from the LFO and ring modulator sines, now within 0.1 % of the old
+  table's.
+
 ## 1.0.0 (2026-11-03)
 
 First release. **Not yet tested on an OP-1.**
