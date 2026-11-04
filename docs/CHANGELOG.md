@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1 (2026-11-04, held locally until Opus 4.0 beta)
+
+- **Fixed: only the dry sound came through in 1.1.0.** The load governor stepped down at 46,000 cycles in 3 of 16
+  blocks, which the OP-1's real memory costs reach in ordinary use, so the room rested (dry only) almost all the
+  time. It now steps down only at 68,000 cycles in 4 of the last 64 blocks, just short of where Opus itself would
+  switch the plugin off (72,565 in 8 of 64), and comes back after 3 s under 58,000.
+- The caption shows `cpu: lean` or `cpu: resting` while the governor has stepped down.
+- New host check: an ordinary busy OP-1 (52,000 cycles a block, peaks of 66,000) keeps the full room (103 checks).
+
 ## 1.1.0 (2026-11-04): a better neighbour under heavy load
 
 After the first hardware test (sounds right, but trouble next to the DX engine), ROOMS assumes the worst load:

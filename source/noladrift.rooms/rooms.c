@@ -26,7 +26,7 @@
 
 /* What the page shows of each position's instance (0 synth, 1 drum, 2 master), written by the audio after each
  * block and read by the display: single words, never read back by the sound. */
-static volatile struct { int32_t in, wet, gate; uint32_t phase, blocks; } seen[3];
+static volatile struct { int32_t in, wet, gate, load; uint32_t phase, blocks; } seen[3];
 
 static void publish(int pos, const rm_state *s)
 {
@@ -34,6 +34,7 @@ static void publish(int pos, const rm_state *s)
     seen[pos].wet = s->m_wet;
     seen[pos].gate = s->gate;
     seen[pos].phase = s->vph;
+    seen[pos].load = s->rested ? 2 : s->lean;      /* the governor's step, for the caption */
     seen[pos].blocks++;
 }
 
@@ -124,6 +125,8 @@ static const char *const labels[RM_MODES][4] = {
     { "mod", "alias/ring", "reverb", "dry/fx" },
 };
 
+static int owner_pos(int o);
+
 static void view(const short *par, struct opus_fx_view *v)
 {
     static char value[4][12], caption[40];
@@ -165,7 +168,10 @@ static void view(const short *par, struct opus_fx_view *v)
         p = put_i(put_s(p, "p"), par[7]); p = put_s(p, " "); put_s(p, rm_presets[par[7] - 1].name);
     } else {
         p = put_s(p, mode_name[mode]);
-        if (par[6]) put_s(p, "  frozen");
+        if (par[6]) p = put_s(p, "  frozen");
+        /* the load governor stepping down shows, so a lighter or dry room is never a mystery */
+        const int ld = seen[owner_pos(opus_fx_owner())].load;
+        if (ld) put_s(p, ld > 1 ? "  cpu: resting" : "  cpu: lean");
     }
     v->waves = 0;                                   /* the middle is the room (frame_under) */
     v->caption = caption;

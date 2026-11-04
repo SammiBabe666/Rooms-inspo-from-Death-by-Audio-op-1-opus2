@@ -249,18 +249,20 @@ static inline int16_t knee(int32_t o)
 
 /* ---------------------------------------------------------------- the load governor */
 
-/* Called by the glue after each block with what the block cost. Three blocks of the last sixteen above
- * RM_LOAD_HIGH: one step leaner (1: the tank's input diffusion halved and ROOM's early reflections faded out;
- * 2: the wet fades out and the space rests, dry only). About six seconds below RM_LOAD_CALM: one step back. */
+/* Called by the glue after each block with what the block cost. RM_LOAD_OVER blocks of the last 64 above
+ * RM_LOAD_HIGH (half of what Opus allows before it switches a plugin off): one step leaner (1: the tank's input
+ * diffusion halved and ROOM's early reflections faded out; 2: the wet fades out and the space rests, dry only).
+ * RM_LOAD_BACK blocks in a row below RM_LOAD_CALM: one step back. */
 void rm_load(rm_state *s, uint32_t cycles)
 {
     if (!cycles || !s->tank) return;
-    s->over_hist = ((s->over_hist << 1) | (cycles > RM_LOAD_HIGH)) & 0xFFFF;
+    s->over_hist[1] = (s->over_hist[1] << 1) | (s->over_hist[0] >> 31);
+    s->over_hist[0] = (s->over_hist[0] << 1) | (cycles > RM_LOAD_HIGH);
     int n = 0;
-    for (int32_t h = s->over_hist; h; h &= h - 1) n++;
-    if (n >= 3 && s->lean < 2) { s->lean++; s->over_hist = 0; s->calm = 0; }
+    for (int k = 0; k < 2; k++) for (uint32_t h = s->over_hist[k]; h; h &= h - 1) n++;
+    if (n >= RM_LOAD_OVER && s->lean < 2) { s->lean++; s->over_hist[0] = s->over_hist[1] = 0; s->calm = 0; }
     if (cycles < RM_LOAD_CALM) s->calm++; else s->calm = 0;
-    if (s->calm >= 4096 && s->lean > 0) { s->lean--; s->calm = 0; }
+    if (s->calm >= RM_LOAD_BACK && s->lean > 0) { s->lean--; s->calm = 0; }
 }
 
 void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par, rm_scratch *w)

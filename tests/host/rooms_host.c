@@ -378,9 +378,9 @@ static int test(void)
                 if (phase == 0) { if (d > own_step) own_step = d; } else if (d > worst_step) worst_step = d;
             }
             if (phase == 0 && b > 600) rm_load(s, 20000);
-            else if (phase == 1) { rm_load(s, 60000); if (s->lean == 1) lean1++; }
+            else if (phase == 1) { rm_load(s, 80000); if (s->lean == 1) lean1++; }
             else if (phase == 2) {
-                rm_load(s, b < 2 * 689 + 200 ? 60000 : 20000);
+                rm_load(s, b < 2 * 689 + 200 ? 80000 : 20000);
                 if (s->rested && s->lean == 2) {
                     rest_blocks++;
                     /* dry only: what the dry gain makes of the input, through the knee */
@@ -392,6 +392,25 @@ static int test(void)
         CHECK(rest_blocks > 100 && rest_dry, "governor: still heavy, it rests: dry only (%d blocks)", rest_blocks);
         CHECK(s->lean == 0 && !s->rested && wet_back > 1e5, "governor: calm again, the full room comes back");
         CHECK(worst_step <= own_step * 3 / 2 + 64, "governor: no click stepping down or back (%d against %d)", worst_step, own_step);
+        inst_free(&a);
+    }
+
+    /* 12a'. the OP-1's ordinary cost (with its memory stalls, up to Opus's own allowance) never makes it back off:
+     * 1.1.0 rested, dry only, at this load */
+    {
+        inst a; inst_make(&a, 0);
+        short par[8]; memcpy(par, reg->defaults, sizeof par); par[3] = 20000;
+        rm_state *s = (rm_state *)a.fx.state;
+        int leaned = 0; long n = 0;
+        for (int b = 0; b < 4000; b++) {
+            int16_t buf[64];
+            for (int i = 0; i < 64; i++) buf[i] = sig(2, n + i);
+            n += 64;
+            reg->mono(&a.fx, buf, par);
+            rm_load(s, (b % 9) ? 52000 : 66000);        /* busy, with peaks, still within Opus's limits */
+            if (s->lean) leaned++;
+        }
+        CHECK(!leaned, "governor: an ordinary busy OP-1 (52,000 cycles, peaks of 66,000) keeps the full room");
         inst_free(&a);
     }
 

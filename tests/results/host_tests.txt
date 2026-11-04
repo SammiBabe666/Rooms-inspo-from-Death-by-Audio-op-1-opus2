@@ -13,7 +13,7 @@ ok   parameter 4 is not moved by encoders or the LFO
 ok   parameter 5 is not moved by encoders or the LFO
 ok   parameter 6 is not moved by encoders or the LFO
 ok   parameter 7 is not moved by encoders or the LFO
-info need: state 376, bulk 66560 (mono), 67584 (master), fast 0
+info need: state 384, bulk 66560 (mono), 67584 (master), fast 0
 ok   bulk sizes
 ok   room: silence stays exact silence
 ok   digit: silence stays exact silence
@@ -96,12 +96,13 @@ info page: 972 frames, worst 217 primitives a frame, drawn within x 96..224 y 3.
 ok   page: everything within x 0..319, y 2..146 (0 outside)
 ok   page: only the core's colour ids (0 other)
 ok   page: at most 400 primitives a frame (217)
-ok   governor: heavy blocks make it leaner (step 1 for 3 blocks)
-ok   governor: still heavy, it rests: dry only (4295 blocks)
+ok   governor: heavy blocks make it leaner (step 1 for 4 blocks)
+ok   governor: still heavy, it rests: dry only (2247 blocks)
 ok   governor: calm again, the full room comes back
-ok   governor: no click stepping down or back (16813 against 16566)
+ok   governor: no click stepping down or back (16808 against 16566)
+ok   governor: an ordinary busy OP-1 (52,000 cycles, peaks of 66,000) keeps the full room
 ok   sleep: after its tail and a second of silence the room sleeps (idle 700)
-ok   sleep: the first sound wakes it (rms 2633)
+ok   sleep: the first sound wakes it (rms 2597)
 ok   no memory: the sound passes through
 info tails after 2 s of plucks at the defaults: room 6.3 s digit 6.0 s peak 5.7 s gate -0.0 s wave 6.3 s gong 6.1 s
-PASS: 102 checks, 0 failed
+PASS: 103 checks, 0 failed

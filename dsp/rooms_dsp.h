@@ -58,7 +58,8 @@ typedef struct {
     int32_t m_in, m_wet;
     int32_t idle;                       /* blocks of silence in and out: past a second it sleeps */
     /* the load governor (rm_load): 0 full, 1 lean, 2 resting (dry only until the CPU is calm again) */
-    int32_t lean, over_hist, calm, rest_g, rested, er_gs;
+    int32_t lean, rest_g, rested, er_gs, calm;
+    uint32_t over_hist[2];              /* the last 64 blocks: 1 where a block cost more than RM_LOAD_HIGH */
 } rm_state;
 
 /* one block's working arrays: kept off the audio stack (the glue puts them in fast memory when it can get it) */
@@ -68,10 +69,14 @@ typedef struct {
     int32_t A[RM_BLOCK], B[RM_BLOCK];
 } rm_scratch;
 
-/* the governor's thresholds, cycles a block: Opus holds an unmeasured plugin to 58,052 and switches it off when it
- * goes a quarter over in 8 of 64 blocks. ROOMS steps down long before that. */
-#define RM_LOAD_HIGH 46000              /* 3 blocks of the last 16 above: one step leaner */
-#define RM_LOAD_CALM 34000              /* 4096 blocks (about 6 s) in a row below: one step back up */
+/* the governor's thresholds, cycles a block. Opus holds an unmeasured plugin to 58,052 and switches it off when it
+ * goes a quarter over (72,565) in 8 of the last 64 blocks. ROOMS steps down only when it is close to that: 4 blocks
+ * of the last 64 above RM_LOAD_HIGH. (1.1.0 stepped down at 46,000 in 3 of 16, which the OP-1's real memory costs
+ * reach in ordinary use: it rested, dry only, almost all the time.) */
+#define RM_LOAD_HIGH 68000              /* 4 blocks of the last 64 above: one step leaner */
+#define RM_LOAD_OVER 4
+#define RM_LOAD_CALM 58000              /* 2048 blocks (about 3 s) in a row below: one step back up */
+#define RM_LOAD_BACK 2048
 
 void rm_init(rm_state *s, int16_t *bulk, int stereo);
 /* one block in place: mono when r is 0 (the synth's or drum's slot), else the master's stereo pair */
