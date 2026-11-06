@@ -13,25 +13,25 @@ ok   parameter 4 is not moved by encoders or the LFO
 ok   parameter 5 is not moved by encoders or the LFO
 ok   parameter 6 is not moved by encoders or the LFO
 ok   parameter 7 is not moved by encoders or the LFO
-info need: state 384, bulk 66560 (mono), 67584 (master), fast 0
-ok   bulk sizes
+info need: state 384, bulk 66560 (mono), 67584 (master), fast 1536
+ok   memory: bulk sizes; the 1.5 KB fast part leased as scratch (fast_moves)
 ok   room: silence stays exact silence
 ok   digit: silence stays exact silence
 ok   peak: silence stays exact silence
 ok   gate: silence stays exact silence
 ok   wave: silence stays exact silence
 ok   gong: silence stays exact silence
-ok   room: the wet is heard (rms 2311)
+ok   room: the wet is heard (rms 2309)
 ok   room: the tail dies to exact silence (6.3 s after the input)
 ok   digit: the wet is heard (rms 2248)
 ok   digit: the tail dies to exact silence (6.0 s after the input)
 ok   peak: the wet is heard (rms 1151)
 ok   peak: the tail dies to exact silence (5.7 s after the input)
-ok   gate: the wet is heard (rms 1338)
+ok   gate: the wet is heard (rms 1340)
 ok   gate: the tail dies to exact silence (-0.0 s after the input)
-ok   wave: the wet is heard (rms 915)
+ok   wave: the wet is heard (rms 914)
 ok   wave: the tail dies to exact silence (6.3 s after the input)
-ok   gong: the wet is heard (rms 2026)
+ok   gong: the wet is heard (rms 2022)
 ok   gong: the tail dies to exact silence (6.1 s after the input)
 ok   room vs digit: distinct (correlation 0.03)
 ok   room vs peak: distinct (correlation -0.13)
@@ -54,7 +54,7 @@ ok   freeze: plays while frozen
 ok   freeze off: the held room dies away to silence
 ok   gate: a short gate cuts the tail to silence after the hit
 ok   gate: TIME at the top is a freeze-like loop gain (32717)
-info clicks: worst step at a change 1.51 x the sound's own largest step
+info clicks: worst step at a change 1.50 x the sound's own largest step
 ok   clicks: knob jumps and room changes make no step beyond the sound's own (36 pairs)
 ok   master: left and right wet are distinct (correlation 0.79)
 ok   shift + blue: next room
@@ -80,17 +80,17 @@ ok   preset 9 (frozen chamber) inside the limits
 ok   preset 10 (metallic dream) inside the limits
 ok   preset 11 (the last room) inside the limits
 ok   preset 12 (spaces between) inside the limits
-ok   preset 1 empty hall plays (rms 3287)
-ok   preset 2 fluorescent sleep plays (rms 2645)
-ok   preset 3 broken reception plays (rms 3425)
-ok   preset 4 endless corridor plays (rms 3164)
-ok   preset 5 cathedral without walls plays (rms 2646)
-ok   preset 6 the locked door plays (rms 2775)
-ok   preset 7 digital ghost plays (rms 3121)
-ok   preset 8 afterimage plays (rms 2794)
-ok   preset 9 frozen chamber plays (rms 3232)
-ok   preset 10 metallic dream plays (rms 3026)
-ok   preset 11 the last room plays (rms 1965)
+ok   preset 1 empty hall plays (rms 3279)
+ok   preset 2 fluorescent sleep plays (rms 2646)
+ok   preset 3 broken reception plays (rms 3426)
+ok   preset 4 endless corridor plays (rms 3160)
+ok   preset 5 cathedral without walls plays (rms 2644)
+ok   preset 6 the locked door plays (rms 2772)
+ok   preset 7 digital ghost plays (rms 3115)
+ok   preset 8 afterimage plays (rms 2790)
+ok   preset 9 frozen chamber plays (rms 3229)
+ok   preset 10 metallic dream plays (rms 3021)
+ok   preset 11 the last room plays (rms 1967)
 ok   preset 12 spaces between plays (rms 1895)
 info page: 972 frames, worst 217 primitives a frame, drawn within x 96..224 y 3..124 (last)
 ok   page: everything within x 0..319, y 2..146 (0 outside)
@@ -99,10 +99,11 @@ ok   page: at most 400 primitives a frame (217)
 ok   governor: heavy blocks make it leaner (step 1 for 4 blocks)
 ok   governor: still heavy, it rests: dry only (2247 blocks)
 ok   governor: calm again, the full room comes back
-ok   governor: no click stepping down or back (16808 against 16566)
+ok   governor: no click stepping down or back (16807 against 16563)
 ok   governor: an ordinary busy OP-1 (52,000 cycles, peaks of 66,000) keeps the full room
+ok   sleep: a constant left by the OS's effects still lets it sleep, the dry untouched
 ok   sleep: after its tail and a second of silence the room sleeps (idle 700)
-ok   sleep: the first sound wakes it (rms 2597)
+ok   sleep: the first sound wakes it (rms 2636)
 ok   no memory: the sound passes through
 info tails after 2 s of plucks at the defaults: room 6.3 s digit 6.0 s peak 5.7 s gate -0.0 s wave 6.3 s gong 6.1 s
-PASS: 103 checks, 0 failed
+PASS: 104 checks, 0 failed

@@ -303,12 +303,18 @@ void rm_process(rm_state *s, int16_t *l, int16_t *r, const int16_t *par, rm_scra
     const int32_t dg0 = s->dry_g, wg0 = s->wet_g;
     s->dry_g = dg; s->wet_g = wgm;
 
-    int32_t pk = 0;
+    /* what the space hears: the input, mono, less its DC (tracked below about 3 Hz). The OS's own effects can leave a
+     * small constant on silence; held out, the space still dies to exact zero and sleeps behind them. The dry is
+     * untouched. */
+    int32_t pk = 0, dc = s->dcin;
     for (int i = 0; i < RM_BLOCK; i++) {
-        xm[i] = (int16_t)(stereo ? (l[i] + r[i]) >> 1 : l[i]);
+        const int32_t x = stereo ? (l[i] + r[i]) >> 1 : l[i];
+        dc = toward(dc, x, 16);
+        xm[i] = (int16_t)sat16(x - dc);
         const int32_t a = xm[i] < 0 ? -xm[i] : xm[i];
         if (a > pk) pk = a;
     }
+    s->dcin = dc;
     s->m_in = pk;
 
     /* asleep: a second of silence in and out, every line long since empty (its tails die to exact zero) and no

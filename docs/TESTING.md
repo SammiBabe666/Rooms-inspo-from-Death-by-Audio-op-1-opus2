@@ -3,7 +3,7 @@
 Three levels of testing were performed. A fourth, on a real OP-1, has **not** been performed yet. Logs of the last
 runs are in [`tests/results/`](../tests/results/).
 
-## 1. Host tests (PC): 102 checks, all passed
+## 1. Host tests (PC): 104 checks, all passed
 
 `tests/host/rooms_host.c` compiles the plugin's own source (`rooms.c` with its DSP, page and presets) on a PC against
 the kit's real `opus_plugin.h`, standing in for the core's calls, and checks:
@@ -32,7 +32,7 @@ Run (with AddressSanitizer and UndefinedBehaviorSanitizer, as recorded):
 ```sh
 gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra \
     -Wno-unused-function -I third_party/opus-plugin-kit/sdk -o build/rooms_host tests/host/rooms_host.c -lm
-./build/rooms_host test        # prints ok/FAIL lines, then "PASS: 102 checks, 0 failed"; exits 1 on any FAIL
+./build/rooms_host test        # prints ok/FAIL lines, then "PASS: 104 checks, 0 failed"; exits 1 on any FAIL
 ```
 
 Result: [`tests/results/host_tests.txt`](../tests/results/host_tests.txt).
@@ -60,12 +60,14 @@ cache, so real cycle counts will be higher. It also cannot test the OS: loading,
 ## 3. Build check
 
 `bash tools/build.sh` builds the `.opmod` with the shared compiler (no warnings under `-Werror`) and reads it back
-with `plugin_tool.py show`: manifest, 22,540-byte image, 12 imports, none newer than core 2.2. Two builds give
-the same SHA-256. Results: [`build.txt`](../tests/results/build.txt), [`show.txt`](../tests/results/show.txt).
+with `plugin_tool.py show`: manifest, 22,668-byte image, 11 imports, `core 2.21`, built with the vendored Opus 2.0 beta 4 kit.
+Two builds give the same SHA-256 (`3d4831b539dca5a29cd4c8335cb77e30d4aa65d1f03ef10bf7c59b78df4895c0`). Results: [`build.txt`](../tests/results/build.txt), [`show.txt`](../tests/results/show.txt).
 
 ## 4. On an OP-1: not done
 
-Nobody has loaded ROOMS on an OP-1 yet. Before calling it released, follow the kit's `docs/sharing.md` checklist:
+1.0.0 was played on Sammi's OP-1 (sounded right; trouble next to DX, addressed in 1.1.x). **1.2.0 has not been
+loaded on an OP-1 running Opus 2.0 beta 4.** Next to the list below, play it beside DX, and measure a `cpu.txt`
+with developer mode. Before calling it released, follow the kit's `docs/sharing.md` checklist:
 
 - [ ] Loads ("loaded" in the mods list) with developer mode off and on.
 - [ ] Each room sounds as described on the synth, the drum and the master.

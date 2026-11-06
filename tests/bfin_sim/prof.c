@@ -15,7 +15,6 @@ static const struct opus_effect *reg;
 int opus_effect_register(struct opl_self *s, const struct opus_effect *e) { (void)s; reg = e; return 8; }
 int opus_instrument_now(void) { return 0; }
 int opus_fx_owner(void) { return 0; }
-void *opus_fast(struct opl_self *s, unsigned n) { (void)s; (void)n; return 0; }
 int opus_fx_page_shown(void) { return 0; }
 void opus_on_frame_begin(struct opl_self *s, void (*fn)(void)) { (void)s; (void)fn; }
 void opus_on_frame_under(struct opl_self *s, void (*fn)(unsigned short *)) { (void)s; (void)fn; }

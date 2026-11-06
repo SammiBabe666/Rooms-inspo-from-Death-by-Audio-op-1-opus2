@@ -3,14 +3,15 @@
 ## What you need
 
 - An **original OP-1** (the 2011 model). ROOMS is not for the OP-1 Field.
-- **Opus** installed on it, with **core 2.2 or later**. ROOMS calls `opus_instrument_now`, `opus_fx_owner` and
-  `opus_fx_page_shown`, which arrived in core 2.2. On an older core the mods list says "needs opus_..." and ROOMS
-  does not load; nothing else is affected.
+- **Opus 2.0 beta 4** (core 2.30) installed on it. The manifest asks for **core 2.21 or later**: ROOMS calls
+  `opus_instrument_now`, `opus_fx_owner` and `opus_fx_page_shown` (core 2.2) and takes its fast memory as a scratch
+  lease (`fast_moves`, core 2.21). On an older core the mods list says it needs a newer core and ROOMS does not load;
+  nothing else is affected.
 - The file [`builds/noladrift.rooms.opmod`](../builds/noladrift.rooms.opmod). Check it if you like:
 
   ```sh
   sha256sum noladrift.rooms.opmod
-  # 5484311dc1ae68222f768eea1837648b42e0768f2458656488564525950ecc11
+  # 3d4831b539dca5a29cd4c8335cb77e30d4aa65d1f03ef10bf7c59b78df4895c0
   ```
 
 ## Steps

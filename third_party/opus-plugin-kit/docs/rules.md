@@ -104,7 +104,8 @@ power switch cannot leave it half done.
 ## When things go wrong
 
 - A plugin that crashes the OP-1 is named by the core's crash record and **left out at the next start**
-  ("skipped: crashed"); a changed file or a white push on its row tries it again. Developer mode turns this off.
+  ("skipped: crashed"); a changed file, or switching it back on with orange on its row, tries it again. Developer
+  mode turns this off.
 - **Holding Stop while switching on** starts with no plugins at all.
 - te-boot, the OP-1's update and recovery mode, is never touched: Opus can always be installed again.
 - **Deep plugins** (`fw_*` calls, `place` lines patching the firmware's code, raw addresses) work on firmware #246's

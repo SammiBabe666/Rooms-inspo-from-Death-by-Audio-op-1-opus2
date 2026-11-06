@@ -1,16 +1,17 @@
 bfin-elf-gcc (GCC) 13.3.0
-~/rooms10/out/noladrift.rooms.opmod: noladrift.rooms 1.1.1, 27320 bytes, imports opus_effect_register, opus_fast, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos; 22760 bytes, 1756 zero fill, 273 relocations (92 hi, 12 hi import, 92 lo, 12 lo import, 65 word)
+~/rooms11/out/noladrift.rooms.opmod: noladrift.rooms 1.2.0, 27196 bytes, imports opus_effect_register, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos; 22668 bytes, 1756 zero fill, 264 relocations (50 hi, 11 hi import, 39 hi zero, 50 lo, 11 lo import, 39 lo zero, 64 word)
 # noladrift.rooms: ROOMS - THE SPACES BETWEEN, six strange spaces in one effect, for the synth, the drum and the
 # master. Designed by Nola Drift, exclusively for Opus. blue freq, green depth, white time, orange dry/fx.
 # Rooms: room, digit, peak, gate, wave, gong. On its own effect page, with shift: blue the room, green tone,
 # white freeze, orange the presets. Its picture is drawn under the OS's screen, so the OS's off overlay dims it.
-# core 2.2: opus_instrument_now, opus_fx_owner, opus_fx_page_shown (the managers' service).
+# core 2.21 (Opus 2.0 beta 4 runs core 2.30): the effect's fast part on lease (fast_moves); 2.2's managers' service
+# (opus_instrument_now, opus_fx_owner, opus_fx_page_shown).
 opmod     1
 id        noladrift.rooms
 name      Rooms
 author    nola drift
-version   1.1.1
-core      2.2
+version   1.2.0
+core      2.21
 adds      effect rooms
 uses      blue_turn shift modal "choose the room"
 uses      green_turn shift modal "tone"
@@ -18,9 +19,13 @@ uses      white_turn shift modal "freeze"
 uses      orange_turn shift modal "presets"
 # built by op1mod plugin
 deep      none
-ram       image 22760 zero 1756
-imports   12
+ram       image 22668 zero 1756
+imports   11
 cpu       unmeasured
 checked: none (no checked line: not recorded as tested)
-image 22760 bytes, zero fill 1756, entry +0x3f90, 273 relocations, imports: opus_effect_register, opus_fast, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos
-e05acd653540dd077d6dbc524dfd9a3c8a9f9b8210a689aa6a30c98ca35f2e2c  noladrift.rooms.opmod
+image 22668 bytes, zero fill 1756, entry +0x3f58, 264 relocations, imports: opus_effect_register, opus_fx_owner, opus_fx_page_shown, opus_instrument_now, opus_on_frame_begin, opus_on_frame_under, opus_page_dot, opus_page_fill, opus_page_frame, opus_page_line, opus_sincos
+3d4831b539dca5a29cd4c8335cb77e30d4aa65d1f03ef10bf7c59b78df4895c0  noladrift.rooms.opmod
+bfin-elf-gcc: bfin-elf-gcc (GCC) 13.3.0
+bfin-elf-as: GNU assembler (GNU Binutils) 2.38
+build 1: 3d4831b539dca5a29cd4c8335cb77e30d4aa65d1f03ef10bf7c59b78df4895c0
+build 2: 3d4831b539dca5a29cd4c8335cb77e30d4aa65d1f03ef10bf7c59b78df4895c0

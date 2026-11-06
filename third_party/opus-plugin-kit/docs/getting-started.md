@@ -10,11 +10,11 @@ From nothing to your own plugin running on the OP-1. You need:
 ## 1. The Blackfin compiler
 
 This vendored copy does not carry the kit's compiler build script (`tools/toolchain/`, removed; see
-`VENDORED.txt`). Use the shared Blackfin toolchain at `~/mnt/Documents/op1-toolchain` (`bfin-elf-gcc` 13.3.0):
+`VENDORED.txt`). Use the shared Blackfin toolchain at `~/mnt/Documents/op1-toolchain` (`bfin-elf-gcc` 13.3.0,
+binutils 2.38, the same versions the script builds):
 
 ```
 . ~/mnt/Documents/op1-toolchain/env.sh                                         # sets OP1_BFIN_TOOLCHAIN and PATH
-bfin-elf-gcc --version                                           # bfin-elf-gcc (GCC) 13.3.0
 ```
 
 **Where the kit looks for it:** the folder in the environment variable `OP1_BFIN_TOOLCHAIN` (the folder that holds
@@ -74,8 +74,9 @@ python plugin_tool.py show build/hello.opmod
 The hello plugin draws its level on the right of the mods list while its row is selected; turn green to change it.
 
 **If something goes wrong:** a plugin that crashes the OP-1 is left out at the next start ("skipped: crashed";
-outside developer mode), and a new file or a **white** push on its row tries it again. Holding **Stop** while
-switching the OP-1 on starts it with no plugins at all; then delete the plugin from the mods folder in disk mode.
+outside developer mode) and shows as off; a new file, or turning **orange** on its row to switch it on again, tries
+it again. Holding **Stop** while switching the OP-1 on starts it with no plugins at all; then delete the plugin from
+the mods folder in disk mode.
 Nothing a plugin does can touch te-boot, the OP-1's update and recovery mode: you can always install Opus again
 (hold **COM** while switching on).
 

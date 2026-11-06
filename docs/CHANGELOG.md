@@ -1,6 +1,20 @@
 # Changelog
 
-## 1.1.1 (2026-11-04, held locally until Opus 4.0 beta)
+## 1.2.0 (2026-11-06): native for Opus 2.0 beta 4
+
+Built with the Opus 2.0 beta 4 (RC1) plugin kit, now vendored in `third_party/opus-plugin-kit`. Includes 1.1.1's fix.
+
+- **Fast memory as a lease:** the 1.5 KB scratch is asked for in `need()` with `fast_moves = OPUS_FAST_SCRATCH + 1`
+  and read from `fx->fast` on every call, instead of `opus_fast`, which beta 4 hands out for good. One import fewer.
+- **Sleeps behind the OS's effects:** they leave a small constant on silence, which kept ROOMS awake. The input now
+  follows and removes that offset, so silence is silence again (new host check).
+- **Caption timing by the cycle counter,** not by screen frames (beta 4 draws a still screen only every 4th frame).
+- Manifest: `version 1.2.0`, `core 2.21` (the true minimum; beta 4 runs 2.30).
+- Unchanged: the sound, the controls, the presets, the governor's thresholds (beta 4's CPU rules are the same).
+- 104 host checks; the Blackfin build is still byte-for-byte the PC's; worst block 44,488 cycles in the simulator.
+- Not yet played on an OP-1 running beta 4.
+
+## 1.1.1 (2026-11-04)
 
 - **Fixed: only the dry sound came through in 1.1.0.** The load governor stepped down at 46,000 cycles in 3 of 16
   blocks, which the OP-1's real memory costs reach in ordinary use, so the room rested (dry only) almost all the

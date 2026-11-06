@@ -57,6 +57,7 @@ typedef struct {
     /* levels for the page (written each block, never read back by the sound) */
     int32_t m_in, m_wet;
     int32_t idle;                       /* blocks of silence in and out: past a second it sleeps */
+    int32_t dcin;                       /* the input's DC (a constant the OS's effects may leave on silence), held out of the space */
     /* the load governor (rm_load): 0 full, 1 lean, 2 resting (dry only until the CPU is calm again) */
     int32_t lean, rest_g, rested, er_gs, calm;
     uint32_t over_hist[2];              /* the last 64 blocks: 1 where a block cost more than RM_LOAD_HIGH */

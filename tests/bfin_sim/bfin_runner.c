@@ -20,7 +20,6 @@ static const struct opus_effect *reg;
 int opus_effect_register(struct opl_self *s, const struct opus_effect *e) { (void)s; reg = e; return 8; }
 int opus_instrument_now(void) { return 0; }
 int opus_fx_owner(void) { return 0; }
-void *opus_fast(struct opl_self *s, unsigned n) { (void)s; (void)n; return 0; }
 int opus_fx_page_shown(void) { return 0; }
 void opus_on_frame_begin(struct opl_self *s, void (*fn)(void)) { (void)s; (void)fn; }
 void opus_on_frame_under(struct opl_self *s, void (*fn)(unsigned short *)) { (void)s; (void)fn; }
@@ -33,6 +32,7 @@ void opus_sincos(int t, int *s, int *c) { (void)t; *s = 0; *c = 4096; }
 static uint8_t state_m[512] __attribute__((aligned(32))), state_s[512] __attribute__((aligned(32)));
 static int16_t bulk_m[RM_BULK_WORDS(0)] __attribute__((aligned(32)));
 static int16_t bulk_s[RM_BULK_WORDS(1)] __attribute__((aligned(32)));
+static uint8_t fast_m[2048] __attribute__((aligned(32))), fast_s[2048] __attribute__((aligned(32)));
 static struct opus_fx fxm, fxs;
 
 static uint32_t dirt = 0x5EEDu;
@@ -48,13 +48,13 @@ int main(void)
     if (opl_init(&self) || !reg) return 3;
     struct opus_need nm, ns;
     reg->need(0, &nm); reg->need(1, &ns);
-    if (nm.state > sizeof state_m || nm.bulk > sizeof bulk_m || ns.bulk > sizeof bulk_s) return 4;
+    if (nm.state > sizeof state_m || nm.bulk > sizeof bulk_m || ns.bulk > sizeof bulk_s || nm.fast > sizeof fast_m) return 4;
     /* dirty memory (not the same bytes as rooms_host: the output must not depend on what was there) */
     dirty(state_m, nm.state); dirty(bulk_m, nm.bulk);
-    fxm.state = state_m; fxm.bulk = bulk_m; fxm.fast = 0; fxm.stereo = 0;
+    fxm.state = state_m; fxm.bulk = bulk_m; fxm.fast = fast_m; dirty(fast_m, sizeof fast_m); fxm.stereo = 0;
     reg->init(&fxm);
     dirty(state_s, ns.state); dirty(bulk_s, ns.bulk);
-    fxs.state = state_s; fxs.bulk = bulk_s; fxs.fast = 0; fxs.stereo = 1;
+    fxs.state = state_s; fxs.bulk = bulk_s; fxs.fast = fast_s; dirty(fast_s, sizeof fast_s); fxs.stereo = 1;
     reg->init(&fxs);
 #ifndef SIM_CYCLES
     scenario_run(reg, &fxm, &fxs, out_block);

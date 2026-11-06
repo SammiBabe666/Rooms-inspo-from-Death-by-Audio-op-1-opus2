@@ -1,3 +1,6 @@
-Vendored from https://github.com/LizardMan245/opus (plugin-kit/) at commit d7f28b07cf455bb3986acd96a870cfd067c99d19 (2026-10-31), GPL-3.0. tools/re (reverse-engineering helpers), examples/ and tools/toolchain (the compiler build script) left out.
-Modified for the shared ~/mnt/Documents/op1-toolchain: docs/getting-started.md section 1 and the docstring and "no toolchain" error message in
-tools/op1mod/build.py point at it. Nothing else changed.
+Vendored from the Opus 2.0 beta 4 RC1 release (build 6, 2026-11), opus2-plugin-kit-beta4-rc1.zip
+(sha256 5651bb769c91d77350c561a89513fcaed91b8c7008d5f16d9d80935239fed4f6), GPL-3.0.
+examples/, tools/re (reverse-engineering helpers) and tools/toolchain (the compiler build script) left out.
+Modified for the shared ~/mnt/Documents/op1-toolchain: docs/getting-started.md section 1 and the docstring and "no
+toolchain" error message in tools/op1mod/build.py point at it. Nothing else changed.
+Before: plugin-kit at LizardMan245/opus commit d7f28b0 (beta 3.2).

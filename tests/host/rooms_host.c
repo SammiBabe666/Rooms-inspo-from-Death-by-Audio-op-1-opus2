@@ -24,7 +24,6 @@ static void (*m_frame_under)(unsigned short *);
 int opus_effect_register(struct opl_self *s, const struct opus_effect *e) { (void)s; reg = e; return 8; }
 int opus_instrument_now(void) { return m_instrument; }
 int opus_fx_owner(void) { return m_owner; }
-void *opus_fast(struct opl_self *s, unsigned n) { (void)s; (void)n; return 0; }
 int opus_fx_page_shown(void) { return m_page; }
 void opus_on_frame_begin(struct opl_self *s, void (*fn)(void)) { (void)s; m_frame_begin = fn; }
 void opus_on_frame_under(struct opl_self *s, void (*fn)(unsigned short *)) { (void)s; m_frame_under = fn; }
@@ -61,7 +60,7 @@ void opus_sincos(int t, int *s, int *c)
 }
 
 /* ======================= instances ======================= */
-typedef struct { struct opus_fx fx; struct opus_need nd; void *mem; } inst;
+typedef struct { struct opus_fx fx; struct opus_need nd; void *mem; unsigned char fastbuf[2][2048]; int flip; } inst;
 static void inst_make(inst *a, int stereo_)
 {
     reg->need(stereo_, &a->nd);
@@ -69,7 +68,9 @@ static void inst_make(inst *a, int stereo_)
     /* dirty memory, as the OS's re-made instances may find it: init must not depend on zeros */
     unsigned char *b = a->mem; unsigned x = 0xBADC0DEu;
     for (unsigned i = 0; i < a->nd.state + a->nd.bulk; i++) { x = x * 1103515245u + 12345u; b[i] = (unsigned char)(x >> 16); }
-    a->fx.state = b; a->fx.bulk = b + (a->nd.state + 31) / 32 * 32; a->fx.fast = 0; a->fx.stereo = stereo_;
+    a->fx.state = b; a->fx.bulk = b + (a->nd.state + 31) / 32 * 32; a->fx.fast = a->nd.fast ? a->fastbuf[0] : 0; a->fx.stereo = stereo_;
+    a->flip = 0;
+    for (unsigned i = 0; i < sizeof a->fastbuf; i++) { x = x * 1103515245u + 12345u; ((unsigned char *)a->fastbuf)[i] = (unsigned char)(x >> 16); }
     reg->init(&a->fx);
 }
 static void inst_free(inst *a) { free(a->mem); }
@@ -108,6 +109,8 @@ static run_stats run_mono(inst *a, const int16_t *par, int kind, double seconds,
     for (long b = 0; b < nplay + ntail; b++) {
         int16_t buf[64];
         for (int i = 0; i < 64; i++) buf[i] = b < nplay ? sig(kind, b * 64 + i) : 0;
+        /* the core may move a scratch lease between calls (beta 4): every block in the other buffer, its bytes stale */
+        if (a->fx.fast) { a->flip ^= 1; a->fx.fast = a->fastbuf[a->flip]; }
         reg->mono(&a->fx, buf, par);
         int nz = 0;
         for (int i = 0; i < 64; i++) {
@@ -160,7 +163,8 @@ static int test(void)
     for (int i = 4; i < 8; i++) CHECK(reg->limits[i][2] == 0, "parameter %d is not moved by encoders or the LFO", i);
     struct opus_need n0, n1; reg->need(0, &n0); reg->need(1, &n1);
     printf("info need: state %u, bulk %u (mono), %u (master), fast %u\n", n0.state, n0.bulk, n1.bulk, n0.fast);
-    CHECK(n0.bulk == 66560 && n1.bulk == 67584 && n0.fast == 0, "bulk sizes");
+    CHECK(n0.bulk == 66560 && n1.bulk == 67584 && n0.fast == sizeof(rm_scratch) && n0.fast <= 2048 && n0.fast_moves == OPUS_FAST_SCRATCH + 1,
+          "memory: bulk sizes; the 1.5 KB fast part leased as scratch (fast_moves)");
 
     /* 1. silence in, silence out, every world, from the first block */
     for (int m = 0; m < 6; m++) {
@@ -411,6 +415,23 @@ static int test(void)
             if (s->lean) leaned++;
         }
         CHECK(!leaned, "governor: an ordinary busy OP-1 (52,000 cycles, peaks of 66,000) keeps the full room");
+        inst_free(&a);
+    }
+
+    /* 12c. behind the OS's effects, "silence" can be a small constant: it still sleeps, and the dry passes as it is */
+    {
+        inst a; inst_make(&a, 0);
+        short par[8]; memcpy(par, reg->defaults, sizeof par);
+        run_mono(&a, par, 2, 1, 0, 0);
+        rm_state *s = (rm_state *)a.fx.state;
+        int ok = 1;
+        for (int b = 0; b < 6000 + 800; b++) {         /* the tail (about 6 s), then a second of the constant */
+            int16_t buf[64];
+            for (int i = 0; i < 64; i++) buf[i] = -37;
+            reg->mono(&a.fx, buf, par);
+            if (b > 6700) for (int i = 0; i < 64; i++) if (buf[i] != knee(mq(-37, s->dry_g))) ok = 0;
+        }
+        CHECK(s->idle >= 690 && ok, "sleep: a constant left by the OS's effects still lets it sleep, the dry untouched");
         inst_free(&a);
     }
 

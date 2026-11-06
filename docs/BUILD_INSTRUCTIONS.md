@@ -33,8 +33,9 @@ The kit compiles every `.c` file at the top of `source/noladrift.rooms/` with
 `#include`s `dsp/rooms_dsp.c`, `interface/rooms_page.c` and `presets/rooms_presets.h`, so the whole plugin is one
 translation unit. It builds with no warnings.
 
-Expected result (1.1.0): 27,028 bytes, SHA-256 `5484311dc1ae68222f768eea1837648b42e0768f2458656488564525950ecc11`, image
-22,540 bytes, zero fill 1,744, 12 imports, `cpu unmeasured`. The build is reproducible.
+Expected result (1.2.0, Opus 2.0 beta 4 kit): 27,196 bytes, SHA-256
+`3d4831b539dca5a29cd4c8335cb77e30d4aa65d1f03ef10bf7c59b78df4895c0`, image 22,668 bytes, zero fill 1,756, 11 imports,
+`core 2.21`, `cpu unmeasured`. The build is reproducible.
 
 ## Regenerate the tables
 

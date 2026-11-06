@@ -38,10 +38,11 @@ static void publish(int pos, const rm_state *s)
     seen[pos].blocks++;
 }
 
-/* One block's working arrays, shared by every instance (the OS runs their blocks one after another): in fast memory
- * (the CPU's own RAM, no cache misses) when opl_init can get 1.5 KB of it, else here. */
+/* One block's working arrays (1.5 KB): the instance's `fast` part, which the core leases as scratch (Opus 2 beta 4,
+ * core 2.21: fast memory goes to the instances that play, by priority, and back when they stop). Read at every call;
+ * this one only if the core gave none. */
 static rm_scratch scratch_ram;
-static rm_scratch *scratch = &scratch_ram;
+static inline rm_scratch *scratch_of(const struct opus_fx *fx) { return fx->fast ? (rm_scratch *)fx->fast : &scratch_ram; }
 
 /* the CPU's cycle counter, to measure each block as the core does (the load governor, rm_load) */
 #if defined(__bfin__) && !defined(ROOMS_NO_GOVERNOR)   /* tests/bfin_sim's byte-for-byte run leaves it out */
@@ -54,7 +55,8 @@ static void need(int stereo, struct opus_need *n)
 {
     n->state = sizeof(rm_state);
     n->bulk = RM_BULK_WORDS(stereo) * 2;           /* 66,560 bytes mono, 67,584 the master */
-    n->fast = 0;
+    n->fast = sizeof(rm_scratch);
+    n->fast_moves = OPUS_FAST_SCRATCH + 1;          /* nothing kept across calls: the core may move or lend it */
 }
 
 static void init(struct opus_fx *fx)
@@ -65,7 +67,7 @@ static void init(struct opus_fx *fx)
 static void mono(struct opus_fx *fx, short *buf, const short *par)
 {
     const uint32_t t0 = cycles_now();
-    rm_process((rm_state *)fx->state, buf, 0, par, scratch);
+    rm_process((rm_state *)fx->state, buf, 0, par, scratch_of(fx));
     rm_load((rm_state *)fx->state, cycles_now() - t0);
     publish(opus_instrument_now() == 1 ? 1 : 0, (const rm_state *)fx->state);
 }
@@ -73,7 +75,7 @@ static void mono(struct opus_fx *fx, short *buf, const short *par)
 static void stereo(struct opus_fx *fx, short *l, short *r, const short *par)
 {
     const uint32_t t0 = cycles_now();
-    rm_process((rm_state *)fx->state, l, r, par, scratch);
+    rm_process((rm_state *)fx->state, l, r, par, scratch_of(fx));
     rm_load((rm_state *)fx->state, cycles_now() - t0);
     publish(2, (const rm_state *)fx->state);
 }
@@ -127,6 +129,15 @@ static const char *const labels[RM_MODES][4] = {
 
 static int owner_pos(int o);
 
+/* time for the caption: frames are no clock (beta 4 draws a still page only every fourth frame), the CPU's cycle
+ * counter is (400 cycles a microsecond). On a PC, a frame stands for 35 ms. */
+#ifdef __bfin__
+static inline uint32_t clock_now(void) { uint32_t c; __asm__ volatile("%0 = CYCLES;" : "=d"(c)); return c; }
+#else
+static inline uint32_t clock_now(void) { return frames * 14000000u; }
+#endif
+#define CAPTION_CYCLES 800000000u                      /* 2 s */
+
 static void view(const short *par, struct opus_fx_view *v)
 {
     static char value[4][12], caption[40];
@@ -162,9 +173,9 @@ static void view(const short *par, struct opus_fx_view *v)
     for (int i = 0; i < 4; i++) { v->label[i] = labels[mode][i]; v->value[i] = value[i]; }
     for (int i = 0; i < 8; i++) page_par[i] = par[i];
     /* the caption: the room's number and name; a recalled preset's name for about two seconds */
-    if (par[7] != last_preset) { if (last_preset >= 0 && par[7] >= 1) caption_until = frames + 60; last_preset = par[7]; }
+    if (par[7] != last_preset) { if (last_preset >= 0 && par[7] >= 1) caption_until = clock_now() + CAPTION_CYCLES; last_preset = par[7]; }
     char *p = caption;
-    if ((int32_t)(caption_until - frames) > 0 && par[7] >= 1 && par[7] <= RM_PRESETS) {
+    if ((int32_t)(caption_until - clock_now()) > 0 && par[7] >= 1 && par[7] <= RM_PRESETS) {
         p = put_i(put_s(p, "p"), par[7]); p = put_s(p, " "); put_s(p, rm_presets[par[7] - 1].name);
     } else {
         p = put_s(p, mode_name[mode]);
@@ -260,8 +271,6 @@ void *memcpy(void *d, const void *s, unsigned n) { unsigned char *p = d; const u
 
 int opl_init(struct opl_self *self)
 {
-    rm_scratch *f = (rm_scratch *)opus_fast(self, sizeof(rm_scratch));
-    if (f) scratch = f;
     if (opus_effect_register(self, &ROOMS) < 0) return -1;
     opus_on_frame_begin(self, frame_begin);
     opus_on_frame_under(self, frame_under);
