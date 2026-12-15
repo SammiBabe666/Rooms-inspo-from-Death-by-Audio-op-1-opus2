@@ -257,3 +257,7 @@ third_party/              the Opus plugin kit (GPL-3.0), vendored without its co
 ROOMS is free software under the **GNU General Public License v3.0 or later** ([LICENSE](LICENSE)), as the Opus
 plugin kit it builds with. Design and code by Nola Drift. See [docs/CREDITS.md](docs/CREDITS.md) for the tools and
 references, and [docs/CHANGELOG.md](docs/CHANGELOG.md) for the history.
+
+## Compliance
+
+Self-audited for intellectual property, licensing and trademark issues on 14 December 2026: see [COMPLIANCE_AUDIT.md](COMPLIANCE_AUDIT.md).
